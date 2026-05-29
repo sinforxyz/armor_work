@@ -1,0 +1,21 @@
+# 编译产物
+*.o
+*.so
+*.out
+main
+*.mp4
+/output/
+output/
+
+# CMake
+build/
+CMakeCache.txt
+CMakeFiles/
+Makefile
+
+# IDE
+.vscode/
+.idea/
+
+# 系统
+.DS_Store

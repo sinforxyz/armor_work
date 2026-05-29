@@ -1,0 +1,11 @@
+%YAML:1.0
+cameraMatrix: !!opencv-matrix
+  rows: 3
+  cols: 3
+  dt: d
+  data: [1567.79, 0.0, 662.39, 0.0, 1564.91, 536.87, 0.0, 0.0, 1.0]
+distCoeffs: !!opencv-matrix
+  rows: 5
+  cols: 1
+  dt: d
+  data: [-0.06827, 0.19835, 0.001685, 0.002412, 0.0]
