@@ -1,3 +1,4 @@
+#pragma once
 #include <vector>
 #include <string>
 #include <opencv2/opencv.hpp>
@@ -9,10 +10,9 @@ namespace pnp{
 double getDistance(float width, float height,
                    float x0, float y0, float x1, float y1, 
                    float x2, float y2, float x3, float y3,
-                   cv::Mat& R, cv::Mat& t) {  
-    cv::Mat K = (cv::Mat_<double>(3, 3) << 1567.7907457705167, 0.0, 662.3933648922284, 0.0, 1564.9113082257936, 536.8662848443158, 0.0, 0.0, 1.0);
-    cv::Mat D = (cv::Mat_<double>(1, 5) << -0.0682737005569565, 0.1983544402464456, 0.0016855914452479342, 0.0024125119646311016, 0.0);
+                   cv::Mat& R, cv::Mat& t,cv::Mat& K,cv::Mat& D) {  
     
+
     std::vector<cv::Point3f> obj = {
         {-width/2, -height/2, 0},
         {-width/2,  height/2, 0},
@@ -40,15 +40,15 @@ double getDistance(float width, float height,
     return dist;
 }
 
-void process(cv::Mat img,int i,std::vector<int>& idxs,std::vector<int>& bests,
-std::vector<std::vector<cv::Point2f>>& lights_v,cv::Mat& result,std::vector<double>& dists){
-    detection::process(img,i,idxs,bests,lights_v,result);
+void process(cv::Mat& img,int i,std::vector<int>& idxs,std::vector<int>& bests,
+std::vector<std::vector<cv::Point2f>>& lights_v,cv::Mat& result,std::vector<double>& dists,cv::Mat& K,cv::Mat& D,int thershold){
+    detection::process(img,i,idxs,bests,lights_v,result,threshold);
     for(int i=0;i<idxs.size();i++){
         cv::Mat R,t;
         double dist = getDistance(135.0, 55.0,lights_v[idxs[i]][3].x, lights_v[idxs[i]][3].y,
         lights_v[idxs[i]][1].x, lights_v[idxs[i]][1].y,
         lights_v[bests[i]][1].x, lights_v[bests[i]][1].y,
-        lights_v[bests[i]][3].x, lights_v[bests[i]][3].y,R,t);
+        lights_v[bests[i]][3].x, lights_v[bests[i]][3].y,R,t,K,D);
         dists.push_back(dist);
     }
 

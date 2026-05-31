@@ -1,17 +1,16 @@
+#pragma once
 #include <vector>
 #include <opencv2/opencv.hpp>
 #include <cmath>
 
 namespace detection{
-
-void process(cv::Mat img,int i,std::vector<int>& idxs,std::vector<int>& bests,
-std::vector<std::vector<cv::Point2f>>& lights_v,cv::Mat& result){
-    cv::Mat red;
-    cv::extractChannel(img,red,i);
-
+void process(cv::Mat& img,int i,std::vector<int>& idxs,std::vector<int>& bests,
+std::vector<std::vector<cv::Point2f>>& lights_v,cv::Mat& result,int threshold){
+    cv::Mat color;
+    cv::extractChannel(img,color,i);
 
     cv::Mat im;
-    cv::threshold(red,im,150,255,cv::THRESH_BINARY);
+    cv::threshold(color,im,threshold,255,cv::THRESH_BINARY);
 
     cv::Mat kernel=cv::getStructuringElement(cv::MORPH_RECT,cv::Size(3,3));
     cv::morphologyEx(im,im,cv::MORPH_CLOSE,kernel);
@@ -33,7 +32,7 @@ std::vector<std::vector<cv::Point2f>>& lights_v,cv::Mat& result){
             if(rect.size.height<rect.size.width*2||rect.size.height>rect.size.width*10){
                 continue;
             }
-            if(area>50){
+            if(area>5){
                 cv::Point2f ver[4];
                 rect.points(ver);
                 std::vector<cv::Point2f>v(ver,ver+4);
