@@ -2,3 +2,9 @@
 
 color: 1
 threshold: 150
+camera_to_gimbal:
+  t: [0.0, 0.0, 100.0]
+  r: [0.0, 0.0, 0.0]
+dt : 0.01
+r : 0.01
+q : 0.2

@@ -2,34 +2,44 @@
 #include <filesystem>
 #include <opencv2/opencv.hpp>
 #include <iostream>
+#include "config.hpp"
 
 int main(){
-    cv::FileStorage fs("../config/calibration.yaml",cv::FileStorage::READ);
-    if(!fs.isOpened()){
+
+    config configs;
+    cv::FileStorage fs_cal("../config/calibration.yaml",cv::FileStorage::READ);
+    if(!fs_cal.isOpened()){
         std::cerr<<"文件无法打开"<<std::endl;
         return -1;
     }
-    cv::Mat K;
-    fs["cameraMatrix"]>>K;
-    cv::Mat D;
-    fs["distCoeffs"]>>D;
+    fs_cal["cameraMatrix"]>>configs.K;
+    fs_cal["distCoeffs"]>>configs.D;
 
-    fs("../config/armor.yaml",cv::FileStorage::READ);
-    if(!fs.isOpened()){
+    
+    cv::FileStorage fs_ar("../config/armor.yaml",cv::FileStorage::READ);
+    if(!fs_ar.isOpened()){
         std::cerr<<"文件无法打开"<<std::endl;
         return -1;
     }
-    int color;
-    fs["color"]>>color;
-
-    cv::FileStorage fs("../config/armor.yaml",cv::FileStorage::READ);
-    if(!fs.isOpened()){
-        std::cerr<<"文件无法打开"<<std::endl;
-        return ;
+    fs_ar["dt"]>>configs.dt;
+    fs_ar["r"]>>configs.r;
+    fs_ar["q"]>>configs.q;
+    cv::FileNode tf =fs_ar["camera_to_gimbal"];
+    if(tf.empty()){
+        std::cerr<< "camera_to_gimbal not found"<< std::endl;
+        return -1;
     }
-    int threshold;
-    fs["threshold"]>>threshold;
+    fs_ar["color"]>>configs.color;
+    fs_ar["threshold"]>>configs.threshold;
+    std::array<double,3> t;
+    std::array<double,3> r;
+    for(int i=0;i<3;i++){
+        tf["t"][i] >> t[i];
+        tf["r"][i] >> r[i];
+    }
+    configs.camera_to_gimbal =trans(t,r);
 
+    
     std::filesystem::create_directories("../output");
     for(const auto entry:std::filesystem::directory_iterator("../videos")){
         cv::VideoCapture cap(entry.path());
@@ -49,7 +59,7 @@ int main(){
             return -1;
         }
 
-        cv::Mat result=armor::process(frame,color,K,D,writer,threshold);
+        cv::Mat result=armor::process(cap,configs,writer);
         cap.release();
         writer.release();
 

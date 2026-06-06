@@ -84,10 +84,13 @@ class pose{
     pose():position{0,0,0},euler{0,0,0}{}
     pose(double x,double y,double z,double yaw,double pitch,double row):
     position{x,y,z},euler{yaw,pitch,row}{} 
-    void print(){
+    void print()const{
         std::cout<<position[0]<<" "<<position[1]<<" "<<position[2]<<" "
         <<euler[0]<<" "<<euler[1]<<" "<<euler[2]<<std::endl;
-    }   
+    }
+    const std::array<double,3>&getPosition()const{
+        return position;
+    }
     friend class trans;
 };
 
@@ -98,7 +101,8 @@ class trans{
     public:
     trans():t{0,0,0},r{0,0,0}{}
     trans(const std::array<double,3>&t,const std::array<double,3>&r):t(t),r(r){}
-    void TF(pose& B,pose& A)const{
+    pose TF(const pose& B)const{
+        pose A;
         quaternion B_A_q(r[0],r[1],r[2]);//旋转矩阵变为四元数
         quaternion B_p_q(0,B.position[0],B.position[1],B.position[2]);//坐标B转换为四元数
         quaternion B_inv=B_A_q.rotation(B_p_q);//旋转
@@ -107,5 +111,6 @@ class trans{
         quaternion A_q=B_e_q*B_A_q;
         A_q.normalize();
         A.euler=A_q.to_euler();
+        return A;
     };
 };

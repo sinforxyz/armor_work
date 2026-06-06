@@ -2,15 +2,16 @@
 #include <vector>
 #include <opencv2/opencv.hpp>
 #include <cmath>
+#include "config.hpp"
 
 namespace detection{
-void process(cv::Mat& img,int i,std::vector<int>& idxs,std::vector<int>& bests,
-std::vector<std::vector<cv::Point2f>>& lights_v,cv::Mat& result,int threshold){
-    cv::Mat color;
-    cv::extractChannel(img,color,i);
+void process(cv::Mat& img,config& configs,std::vector<int>& idxs,std::vector<int>& bests,
+std::vector<std::vector<cv::Point2f>>& lights_v,cv::Mat& result){
+    cv::Mat extracted;
+    cv::extractChannel(img,extracted,configs.color);
 
     cv::Mat im;
-    cv::threshold(color,im,threshold,255,cv::THRESH_BINARY);
+    cv::threshold(extracted,im,configs.threshold,255,cv::THRESH_BINARY);
 
     cv::Mat kernel=cv::getStructuringElement(cv::MORPH_RECT,cv::Size(3,3));
     cv::morphologyEx(im,im,cv::MORPH_CLOSE,kernel);
@@ -109,14 +110,6 @@ std::vector<std::vector<cv::Point2f>>& lights_v,cv::Mat& result,int threshold){
         }
         used[idx]=true;
         used[best]=true;
-        for(int k=0;k<4;k++){
-            cv::line(result,lights_v[idx][k],lights_v[idx][(k+1)%4],cv::Scalar(0,0,255),2);
-        }
-        for(int k=0;k<4;k++){
-            cv::line(result,lights_v[best][k],lights_v[best][(k+1)%4],cv::Scalar(0,0,255),2);
-        }
-        cv::line(result,lights_v[idx][1],lights_v[best][1],cv::Scalar(0,0,255),2);
-        cv::line(result,lights_v[idx][3],lights_v[best][3],cv::Scalar(0,0,255),2);
         idxs.push_back(idx);
         bests.push_back(best);       
     }
